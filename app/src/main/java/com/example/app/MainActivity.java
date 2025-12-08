@@ -1,24 +1,65 @@
-package com.example.app;
+package com.example.sqliteapp;
+
+import androidx.appcompat.app.AppCompatActivity;
 
 import android.os.Bundle;
+import android.widget.ArrayAdapter;
+import android.widget.Button;
+import android.widget.EditText;
+import android.widget.ListView;
+import android.widget.Toast;
 
-import androidx.activity.EdgeToEdge;
-import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.graphics.Insets;
-import androidx.core.view.ViewCompat;
-import androidx.core.view.WindowInsetsCompat;
+import java.util.ArrayList;
 
 public class MainActivity extends AppCompatActivity {
+
+    EditText editTexto;
+    Button btnSalvar;
+    ListView listView;
+   // DBHelper db;
+    ArrayAdapter<String> adapter;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        EdgeToEdge.enable(this);
         setContentView(R.layout.activity_main);
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
-            Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
-            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
-            return insets;
+
+        editTexto = findViewById(R.id.editTexto);
+        btnSalvar = findViewById(R.id.btnSalvar);
+        listView = findViewById(R.id.listView);
+
+        //db = new DBHelper(this);
+
+
+        atualizarLista();
+
+        btnSalvar.setOnClickListener(v -> {
+            String texto = editTexto.getText().toString();
+
+            if (texto.isEmpty()) {
+                Toast.makeText(this, "Digite algo!", Toast.LENGTH_SHORT).show();
+                return;
+            }
+
+
+            //db.inserirTexto(texto);
+
+            editTexto.setText("");
+
+
+            atualizarLista();
+
+            Toast.makeText(this, "Texto salvo!", Toast.LENGTH_SHORT).show();
         });
+    }
+
+    private void atualizarLista() {
+        ArrayList<String> lista = db.listarTextos();
+
+        adapter = new ArrayAdapter<>(this,
+                android.R.layout.simple_list_item_1,
+                lista);
+
+        listView.setAdapter(adapter);
     }
 }
