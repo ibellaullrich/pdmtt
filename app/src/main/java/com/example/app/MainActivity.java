@@ -1,98 +1,53 @@
-package com.example.bleblebleblublubl;
+package com.example.app;
 
+import androidx.appcompat.app.AppCompatActivity;
+
+import android.annotation.SuppressLint;
+import android.content.Intent;
 import android.os.Bundle;
-import android.util.Log;
 import android.widget.Button;
 import android.widget.EditText;
-import android.widget.TextView;
-
-import androidx.activity.EdgeToEdge;
-import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.graphics.Insets;
-import androidx.core.view.ViewCompat;
-import androidx.core.view.WindowInsetsCompat;
-
-import org.w3c.dom.Text;
-
-import java.util.Random;
-import java.util.RandomAccess;
+import android.widget.Toast;
 
 public class MainActivity extends AppCompatActivity {
 
-    Button button; //aponta inicialmente para null
-    EditText editTextMin, editTextMax;
-    TextView tvResultado;
+    EditText editPeso, editAltura;
+    Button btnCalcular;
 
+    @SuppressLint("MissingInflatedId")
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        EdgeToEdge.enable(this);
         setContentView(R.layout.activity_main);
 
-        button =findViewById(R.id.button);
-        editTextMin =findViewById(R.id.edMin);
-        editTextMax =findViewById(R.id.edMax);
-        tvResultado = findViewById(R.id.tvResultado);
+        // Referência para os componentes
+        editPeso = findViewById(R.id.editPeso);
+        editAltura = findViewById(R.id.editAltura);
+        btnCalcular = findViewById(R.id.btnCalcular);
 
+        // Ação do botão calcular
+        btnCalcular.setOnClickListener(v -> {
 
-        button.setOnClickListener(v -> {
-            Random random = new Random();
-            int min,max;
-            min= Integer.parseInt(editTextMin.getText().toString());
-            max= Integer.parseInt(editTextMax.getText().toString());
-            int delta = max-min;
+            // Verifica se os campos estão preenchidos
+            if (editPeso.getText().toString().isEmpty() || editAltura.getText().toString().isEmpty()) {
+                Toast.makeText(MainActivity.this, "Preencha todos os campos!", Toast.LENGTH_SHORT).show();
+                return;
+            }
 
+            // Converte valores
+            float peso = Float.parseFloat(editPeso.getText().toString());
+            float altura = Float.parseFloat(editAltura.getText().toString());
 
-            int sortiado = random.nextInt(delta)+min;
-            tvResultado.setText(Integer.toString(sortiado));
+            // Calcula IMC
+            float imc = peso / (altura * altura);
 
+            // Envia dados via Intent com Bundle
+            Intent i = new Intent(MainActivity.this, ResultadoActivity.class);
+            Bundle bundle = new Bundle();
+            bundle.putFloat("imc", imc);
+            i.putExtras(bundle);
 
-
+            startActivity(i);
         });
-
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
-            Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
-            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
-            return insets;
-
-        });
-
     }
-
-    @Override
-    protected void onStart() {
-        super.onStart();
-        Log.d("ciclo_vida", "onStart");
-    }
-
-    @Override
-    protected void onResume() {
-        super.onResume();
-        Log.d("ciclo_vida", "onResume");
-    }
-
-    @Override
-    protected void onPause() {
-        super.onPause();
-        Log.d("ciclo_vida", "onPause");
-    }
-
-    @Override
-    protected void onRestart() {
-        super.onRestart();
-        Log.d("ciclo_vida", "onRestart");
-    }
-
-    @Override
-    protected void onStop() {
-        super.onStop();
-        Log.d("ciclo_vida", "onStop");
-    }
-
-    @Override
-    protected void onDestroy() {
-        super.onDestroy();
-        Log.d("ciclo_vida", "onDestroy");
-    }
-
 }
